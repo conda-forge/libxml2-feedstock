@@ -13,18 +13,12 @@ fi
 # conda_catalog_files=${CONDA_PREFIX// /%20}, except trailing space is
 # ignored.
 conda_catalog_files=""
-ifs_libxml2="${IFS}"
-IFS=" "
 rem="${CONDA_PREFIX}"
-for pre in ${rem}; do
-    while test "${rem#"${pre}"}" = "${rem}"; do
-	conda_catalog_files="${conda_catalog_files}%20"
-	rem=${rem#" "}
-    done
-    conda_catalog_files="${conda_catalog_files}${pre}"
-    rem=${rem#"${pre}"}
+while [ "${rem#*" "}" != "${rem}" ]; do
+    conda_catalog_files="${conda_catalog_files}${rem%%" "*}%20"
+    rem="${rem#*" "}"
 done
-IFS="${ifs_libxml2}"
+conda_catalog_files="${conda_catalog_files}${rem}"
 
 conda_catalog_files="file://${conda_catalog_files}/etc/xml/catalog file:///etc/xml/catalog"
 export XML_CATALOG_FILES="${XML_CATALOG_FILES}${conda_catalog_files}"
